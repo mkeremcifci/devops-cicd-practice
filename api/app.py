@@ -14,8 +14,7 @@ r = redis.Redis(
 @app.get("/health")
 def health():
     r.ping()
-    return {"status": "broken"}
-    #return {"status": "ok"}
+    return {"status": "ok"}
 
 @app.get("/info")
 def info():
