@@ -11,6 +11,7 @@ services:
       - internal
 
   api:
+    image: ghcr.io/mkeremcifci/devops-cicd-practice:${IMAGE_TAG:-latest}
     container_name: api
     build: ./api
     environment:

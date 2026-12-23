@@ -1,0 +1,44 @@
+name: CD
+
+on:
+  workflow_run:
+    workflows: ["CI"]
+    types: [completed]
+    branches: [main]
+
+permissions:
+  contents: read
+  packages: read
+
+jobs:
+  deploy:
+    if: ${{ github.event.workflow_run.conclusion == 'success' }}
+    runs-on: self-hosted
+    env:
+      IMAGE_TAG: ${{ github.event.workflow_run.head_sha }}
+
+    steps:
+      - name: Login to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Pull and restart services
+        run: |
+          cd /opt/CICD-lab
+          docker compose pull api
+          docker compose up -d
+
+      - name: Health check
+        run: |
+          for i in $(seq 1 12); do
+            if curl -fsS http://localhost:8000/api/health; then
+              echo ""
+              exit 0
+            fi
+            sleep 3
+          done
+          exit 1
+
